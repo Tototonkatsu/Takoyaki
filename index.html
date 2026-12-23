@@ -1,0 +1,1422 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TACTICAL QUEST - SCHOOL SYSTEM</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      color: #e8f1ff;
+      font-family: "Arial", "Meiryo", sans-serif;
+      background:
+        radial-gradient(circle at top left, #17345b 0, transparent 35%),
+        radial-gradient(circle at bottom right, #182b4b 0, transparent 40%),
+        #080f1d;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 950px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .logo {
+      color: #4de5ff;
+      font-size: 13px;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 5vw, 38px);
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 0 15px #00bfff;
+    }
+
+    .subtitle {
+      color: #8da8c8;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .panel {
+      background: rgba(17, 31, 52, 0.95);
+      border: 1px solid #294969;
+      border-radius: 13px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel-title {
+      color: #4de5ff;
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+    }
+
+    /* カレンダー */
+
+    .calendar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .calendar-month {
+      font-size: 21px;
+      font-weight: bold;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .nav-button {
+      background: #142c47;
+      border: 1px solid #3d668d;
+      color: #4de5ff;
+      padding: 8px 13px;
+      border-radius: 7px;
+    }
+
+    .nav-button:hover {
+      background: #20476c;
+    }
+
+    .date-jump {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+
+    select, input, textarea {
+      color: #e8f1ff;
+      background: #0b192b;
+      border: 1px solid #365473;
+      border-radius: 7px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    select:focus, input:focus, textarea:focus, button:focus-visible {
+      outline: 2px solid #4de5ff;
+      outline-offset: 2px;
+    }
+
+    .date-jump select {
+      flex: 1;
+      min-width: 65px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .weekday {
+      text-align: center;
+      color: #8da8c8;
+      font-size: 12px;
+      padding: 8px 0;
+      font-weight: bold;
+    }
+
+    .day {
+      min-width: 0;
+      min-height: 94px;
+      padding: 6px 4px;
+      text-align: left;
+      border: 1px solid #294969;
+      border-radius: 7px;
+      background: #0b192b;
+      color: #dceaff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .day:hover {
+      border-color: #4de5ff;
+      background: #142c47;
+    }
+
+    .day.empty {
+      border: none;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .day.today {
+      border: 1px solid #ffe58a;
+    }
+
+    .day.selected {
+      border: 2px solid #4de5ff;
+      background: #183a59;
+      box-shadow: 0 0 10px rgba(77, 229, 255, 0.25);
+    }
+
+    .day-number {
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 2px;
+    }
+
+    .day-items {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .day-task {
+      display: block;
+      width: 100%;
+      padding: 2px 3px;
+      border-radius: 3px;
+      font-size: 9px;
+      line-height: 1.35;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .day-task.homework {
+      color: #8edcff;
+      background: rgba(29, 112, 167, 0.35);
+    }
+
+    .day-task.quiz {
+      color: #ffb5c8;
+      background: rgba(167, 55, 91, 0.35);
+    }
+
+    .day-more {
+      color: #a9bdd6;
+      font-size: 9px;
+      padding-left: 3px;
+    }
+
+    .calendar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 13px;
+      color: #9eb2cb;
+      font-size: 11px;
+    }
+
+    .legend-homework {
+      color: #8edcff;
+    }
+
+    .legend-quiz {
+      color: #ffb5c8;
+    }
+
+    .selected-date {
+      margin-top: 15px;
+      color: #4de5ff;
+      font-size: 13px;
+    }
+
+    /* プレイヤー情報 */
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .status-box {
+      background: #0b192b;
+      border: 1px solid #294969;
+      border-radius: 9px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+
+    .status-label {
+      font-size: 11px;
+      color: #8da8c8;
+      margin-bottom: 8px;
+    }
+
+    .status-value {
+      font-size: 23px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .xp-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 20px;
+      background: #26374d;
+      overflow: hidden;
+      margin-top: 13px;
+    }
+
+    .xp-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #00bfff, #55ffbd);
+      transition: width 0.3s;
+    }
+
+    .xp-caption {
+      color: #8da8c8;
+      font-size: 11px;
+      text-align: right;
+      margin-top: 6px;
+    }
+
+    /* 実績 */
+
+    .achievement-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .achievement {
+      background: #0b192b;
+      border: 1px solid #294969;
+      border-radius: 7px;
+      padding: 8px 11px;
+      color: #60738d;
+      font-size: 12px;
+    }
+
+    .achievement.unlocked {
+      color: #ffe58a;
+      border-color: #b99b43;
+      background: #302a18;
+    }
+
+    /* 入力フォーム */
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-item {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-item label {
+      color: #a9bdd6;
+      font-size: 12px;
+    }
+
+    .form-item input, .form-item select, .form-item textarea {
+      width: 100%;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 65px;
+    }
+
+    .type-select {
+      display: flex;
+      gap: 10px;
+    }
+
+    .type-option {
+      flex: 1;
+      text-align: center;
+      padding: 11px;
+      border: 1px solid #365473;
+      border-radius: 7px;
+      background: #0b192b;
+      color: #a9bdd6;
+      cursor: pointer;
+    }
+
+    .type-option:has(input:checked) {
+      border-color: #4de5ff;
+      color: #4de5ff;
+      background: #142c47;
+    }
+
+    .type-option input {
+      margin-right: 5px;
+      accent-color: #4de5ff;
+    }
+
+    .main-button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 15px;
+      background: linear-gradient(90deg, #087eac, #075c8c);
+      color: white;
+      border: 1px solid #4de5ff;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .main-button:hover {
+      filter: brightness(1.2);
+    }
+
+    /* タスクリスト */
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .filter-button {
+      background: #0b192b;
+      border: 1px solid #365473;
+      color: #a9bdd6;
+      padding: 8px 13px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .filter-button.active {
+      color: #4de5ff;
+      border-color: #4de5ff;
+      background: #142c47;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: #0b192b;
+      border: 1px solid #294969;
+      border-radius: 8px;
+      padding: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .task-card.completed {
+      opacity: 0.55;
+    }
+
+    .task-card input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: #4de5ff;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .task-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-name {
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .task-card.completed .task-name {
+      text-decoration: line-through;
+    }
+
+    .task-description {
+      color: #9eb2cb;
+      font-size: 12px;
+      margin-top: 6px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+      font-size: 10px;
+      color: #9eb2cb;
+    }
+
+    .tag {
+      padding: 3px 7px;
+      border-radius: 4px;
+    }
+
+    .tag.homework {
+      color: #8edcff;
+      background: rgba(29, 112, 167, 0.35);
+    }
+
+    .tag.quiz {
+      color: #ffb5c8;
+      background: rgba(167, 55, 91, 0.35);
+    }
+
+    .delete-button {
+      background: transparent;
+      color: #ff8294;
+      border: 1px solid #854453;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .delete-button:hover {
+      background: #48202d;
+    }
+
+    .empty-message {
+      color: #8da8c8;
+      text-align: center;
+      padding: 25px 10px;
+      font-size: 13px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      color: #9eb2cb;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 20px;
+      background: #26374d;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #00bfff, #55ffbd);
+      transition: width 0.3s;
+    }
+
+    footer {
+      text-align: center;
+      color: #58708e;
+      font-size: 10px;
+      padding: 15px 0;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .panel {
+        padding: 13px;
+      }
+
+      .status-grid {
+        gap: 6px;
+      }
+
+      .status-value {
+        font-size: 19px;
+      }
+
+      .day {
+        min-height: 78px;
+        padding: 4px 2px;
+      }
+
+      .day-task {
+        font-size: 8px;
+        padding: 2px;
+      }
+
+      .calendar-grid {
+        gap: 3px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-item.full {
+        grid-column: auto;
+      }
+
+      .calendar-month {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <div class="logo">TACTICAL QUEST / SCHOOL SYSTEM</div>
+      <h1>STUDENT QUEST</h1>
+      <div class="subtitle">YOUR SCHOOL LIFE IS YOUR ADVENTURE.</div>
+    </header>
+
+    <!-- ① カレンダーを一番上に配置 -->
+    <section class="panel">
+      <div class="panel-title">MISSION CALENDAR</div>
+
+      <div class="calendar-top">
+        <button class="nav-button" id="prevMonth">◀ 前月</button>
+        <div class="calendar-month" id="calendarTitle"></div>
+        <button class="nav-button" id="nextMonth">翌月 ▶</button>
+      </div>
+
+      <div class="date-jump">
+        <select id="yearSelect" aria-label="年"></select>
+        <span>年</span>
+
+        <select id="monthSelect" aria-label="月"></select>
+        <span>月</span>
+
+        <select id="daySelect" aria-label="日"></select>
+        <span>日</span>
+
+        <button class="nav-button" id="jumpDate">移動</button>
+        <button class="nav-button" id="todayButton">今日に戻る</button>
+      </div>
+
+      <div class="calendar-grid" id="calendar"></div>
+
+      <div class="calendar-legend">
+        <span class="legend-homework">■ 課題</span>
+        <span class="legend-quiz">■ 小テスト</span>
+        <span>黄色の枠：今日</span>
+        <span>水色の枠：選択中</span>
+      </div>
+
+      <div class="selected-date" id="selectedDateText"></div>
+    </section>
+
+    <!-- ② プレイヤー情報 -->
+    <section class="panel">
+      <div class="panel-title">PLAYER STATUS</div>
+
+      <div class="status-grid">
+        <div class="status-box">
+          <div class="status-label">LEVEL</div>
+          <div class="status-value" id="level">1</div>
+        </div>
+
+        <div class="status-box">
+          <div class="status-label">TOTAL XP</div>
+          <div class="status-value" id="xp">0</div>
+        </div>
+
+        <div class="status-box">
+          <div class="status-label">CLEAR QUEST</div>
+          <div class="status-value" id="completedCount">0</div>
+        </div>
+      </div>
+
+      <div class="xp-bar">
+        <div class="xp-fill" id="xpFill"></div>
+      </div>
+
+      <div class="xp-caption" id="xpCaption">0 / 100 XP</div>
+    </section>
+
+    <!-- ③ 実績 -->
+    <section class="panel">
+      <div class="panel-title">ACHIEVEMENTS</div>
+      <div class="achievement-list" id="achievements"></div>
+    </section>
+
+    <!-- ④ 進捗 -->
+    <section class="panel">
+      <div class="panel-title">MISSION PROGRESS</div>
+
+      <div class="progress-info">
+        <span>全体の達成率</span>
+        <span id="progressText">0%</span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- ⑤ 課題追加 -->
+    <section class="panel">
+      <div class="panel-title">NEW MISSION</div>
+
+      <div class="form-grid">
+        <div class="form-item full">
+          <label>種類</label>
+
+          <div class="type-select">
+            <label class="type-option">
+              <input type="radio" name="category" value="homework" checked>
+              課題
+            </label>
+
+            <label class="type-option">
+              <input type="radio" name="category" value="quiz">
+              小テスト
+            </label>
+          </div>
+        </div>
+
+        <div class="form-item full">
+          <label for="taskName">課題・小テストの名前</label>
+          <input
+            type="text"
+            id="taskName"
+            placeholder="例：英語ワーク、数学小テスト"
+            maxlength="80"
+          >
+        </div>
+
+        <div class="form-item full">
+          <label for="taskDescription">内容・メモ</label>
+          <textarea
+            id="taskDescription"
+            placeholder="課題の範囲や持ち物などを入力"
+            maxlength="500"
+          ></textarea>
+        </div>
+
+        <div class="form-item">
+          <label for="taskDate">日付・締め切り</label>
+          <input type="date" id="taskDate">
+        </div>
+
+        <div class="form-item">
+          <label for="priority">優先度</label>
+          <select id="priority">
+            <option value="高">高</option>
+            <option value="中" selected>中</option>
+            <option value="低">低</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="main-button" id="addTask">＋ MISSIONを追加</button>
+    </section>
+
+    <!-- ⑥ 課題一覧 -->
+    <section class="panel">
+      <div class="panel-title">MISSION LIST</div>
+
+      <div class="filter-row">
+        <button class="filter-button active" data-filter="all">すべて</button>
+        <button class="filter-button" data-filter="homework">課題</button>
+        <button class="filter-button" data-filter="quiz">小テスト</button>
+      </div>
+
+      <div class="task-list" id="taskList"></div>
+
+      <div class="empty-message" id="emptyMessage" style="display:none;">
+        ミッションはありません。新しいミッションを追加しよう！
+      </div>
+    </section>
+
+    <footer>
+      TACTICAL QUEST SCHOOL SYSTEM
+    </footer>
+
+  </div>
+
+  <script>
+    // -----------------------------
+    // 基本設定
+    // -----------------------------
+
+    const STORAGE_KEY = "my-todos";
+
+    let todos = [];
+    let xp = 0;
+    let totalCompleted = 0;
+    let currentFilter = "all";
+
+    const today = new Date();
+
+    let selectedDate = formatDate(today);
+    let calendarYear = today.getFullYear();
+    let calendarMonth = today.getMonth();
+
+    const calendar = document.getElementById("calendar");
+
+    // 日付を YYYY-MM-DD にする
+    function formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    }
+
+    // 日付文字列から Date を作る
+    function parseDate(dateString) {
+      const parts = dateString.split("-").map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    // -----------------------------
+    // 保存・読み込み
+    // -----------------------------
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          todos: todos,
+          xp: xp,
+          totalCompleted: totalCompleted
+        }));
+      } catch (error) {
+        console.warn("データを保存できませんでした。", error);
+      }
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) {
+          return;
+        }
+
+        const data = JSON.parse(saved);
+
+        if (Array.isArray(data)) {
+          todos = data.map(todo => ({
+            id: todo.id || createId(),
+            text: todo.text || todo.title || "名称なし",
+            description: todo.description || "",
+            date: todo.date || formatDate(new Date()),
+            category: todo.category || "homework",
+            priority: todo.priority || "中",
+            completed: Boolean(todo.completed),
+            rewarded: Boolean(todo.rewarded)
+          }));
+
+          return;
+        }
+
+        if (data && typeof data === "object") {
+          todos = Array.isArray(data.todos) ? data.todos.map(todo => ({
+            id: todo.id || createId(),
+            text: todo.text || todo.title || "名称なし",
+            description: todo.description || "",
+            date: todo.date || formatDate(new Date()),
+            category: todo.category === "quiz" ? "quiz" : "homework",
+            priority: todo.priority || "中",
+            completed: Boolean(todo.completed),
+            rewarded: Boolean(todo.rewarded)
+          })) : [];
+
+          xp = Number(data.xp) || 0;
+          totalCompleted = Number(data.totalCompleted) || 0;
+        }
+      } catch (error) {
+        console.warn("保存データを読み込めませんでした。", error);
+        todos = [];
+      }
+    }
+
+    function createId() {
+      return Date.now().toString(36) +
+        Math.random().toString(36).slice(2);
+    }
+
+    // -----------------------------
+    // レベル・実績
+    // -----------------------------
+
+    function getLevel() {
+      return Math.floor(xp / 100) + 1;
+    }
+
+    function updateStatus() {
+      const level = getLevel();
+      const currentXP = xp % 100;
+
+      document.getElementById("level").textContent = level;
+      document.getElementById("xp").textContent = xp;
+      document.getElementById("completedCount").textContent = totalCompleted;
+
+      document.getElementById("xpFill").style.width =
+        currentXP + "%";
+
+      document.getElementById("xpCaption").textContent =
+        `${currentXP} / 100 XP`;
+
+      const completed = todos.filter(todo => todo.completed).length;
+
+      const percentage = todos.length === 0
+        ? 0
+        : Math.round(completed / todos.length * 100);
+
+      document.getElementById("progressText").textContent =
+        percentage + "%";
+
+      document.getElementById("progressFill").style.width =
+        percentage + "%";
+
+      updateAchievements();
+    }
+
+    function updateAchievements() {
+      const achievements = [
+        {
+          name: "FIRST CLEAR",
+          description: "初めてミッションを達成",
+          condition: totalCompleted >= 1
+        },
+        {
+          name: "MISSION × 5",
+          description: "5個のミッションを達成",
+          condition: totalCompleted >= 5
+        },
+        {
+          name: "MISSION × 10",
+          description: "10個のミッションを達成",
+          condition: totalCompleted >= 10
+        },
+        {
+          name: "LEVEL 5",
+          description: "レベル5に到達",
+          condition: getLevel() >= 5
+        },
+        {
+          name: "LEVEL 10",
+          description: "レベル10に到達",
+          condition: getLevel() >= 10
+        }
+      ];
+
+      const area = document.getElementById("achievements");
+      area.replaceChildren();
+
+      achievements.forEach(item => {
+        const badge = document.createElement("div");
+
+        badge.className = "achievement" +
+          (item.condition ? " unlocked" : "");
+
+        badge.textContent =
+          (item.condition ? "★ " : "🔒 ") + item.name;
+
+        badge.title = item.description;
+        area.appendChild(badge);
+      });
+    }
+
+    // -----------------------------
+    // カレンダーの年・月・日選択
+    // -----------------------------
+
+    function updateDateSelectors() {
+      const yearSelect = document.getElementById("yearSelect");
+      const monthSelect = document.getElementById("monthSelect");
+      const daySelect = document.getElementById("daySelect");
+
+      yearSelect.replaceChildren();
+      monthSelect.replaceChildren();
+      daySelect.replaceChildren();
+
+      for (
+        let year = calendarYear - 10;
+        year <= calendarYear + 10;
+        year++
+      ) {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        yearSelect.appendChild(option);
+      }
+
+      for (let month = 1; month <= 12; month++) {
+        const option = document.createElement("option");
+        option.value = month;
+        option.textContent = month;
+        monthSelect.appendChild(option);
+      }
+
+      const daysInMonth = new Date(
+        calendarYear,
+        calendarMonth + 1,
+        0
+      ).getDate();
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const option = document.createElement("option");
+        option.value = day;
+        option.textContent = day;
+        daySelect.appendChild(option);
+      }
+
+      const selected = parseDate(selectedDate);
+
+      yearSelect.value = calendarYear;
+      monthSelect.value = calendarMonth + 1;
+      daySelect.value = Math.min(selected.getDate(), daysInMonth);
+    }
+
+    function changeCalendar(year, month) {
+      calendarYear = year;
+      calendarMonth = month;
+
+      const maxDay = new Date(
+        calendarYear,
+        calendarMonth + 1,
+        0
+      ).getDate();
+
+      const oldDay = parseDate(selectedDate).getDate();
+      const newDay = Math.min(oldDay, maxDay);
+
+      selectedDate = formatDate(
+        new Date(calendarYear, calendarMonth, newDay)
+      );
+
+      renderCalendar();
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      changeCalendar(calendarYear, calendarMonth - 1);
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      changeCalendar(calendarYear, calendarMonth + 1);
+    });
+
+    document.getElementById("jumpDate").addEventListener("click", () => {
+      const year = Number(document.getElementById("yearSelect").value);
+      const month = Number(document.getElementById("monthSelect").value);
+      const day = Number(document.getElementById("daySelect").value);
+
+      const maxDay = new Date(year, month, 0).getDate();
+      const validDay = Math.min(day, maxDay);
+
+      calendarYear = year;
+      calendarMonth = month - 1;
+
+      selectedDate = formatDate(
+        new Date(year, month - 1, validDay)
+      );
+
+      renderCalendar();
+    });
+
+    document.getElementById("todayButton").addEventListener("click", () => {
+      const now = new Date();
+
+      selectedDate = formatDate(now);
+      calendarYear = now.getFullYear();
+      calendarMonth = now.getMonth();
+
+      renderCalendar();
+    });
+
+    // -----------------------------
+    // カレンダー描画
+    // -----------------------------
+
+    function renderCalendar() {
+      calendar.replaceChildren();
+
+      document.getElementById("calendarTitle").textContent =
+        `${calendarYear}年 ${calendarMonth + 1}月`;
+
+      const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+
+      weekdays.forEach(day => {
+        const element = document.createElement("div");
+        element.className = "weekday";
+        element.textContent = day;
+        calendar.appendChild(element);
+      });
+
+      const firstDay = new Date(
+        calendarYear,
+        calendarMonth,
+        1
+      ).getDay();
+
+      const lastDate = new Date(
+        calendarYear,
+        calendarMonth + 1,
+        0
+      ).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        calendar.appendChild(empty);
+      }
+
+      const todayString = formatDate(new Date());
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateString = formatDate(
+          new Date(calendarYear, calendarMonth, day)
+        );
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "day";
+
+        if (dateString === todayString) {
+          button.classList.add("today");
+        }
+
+        if (dateString === selectedDate) {
+          button.classList.add("selected");
+        }
+
+        const number = document.createElement("span");
+        number.className = "day-number";
+        number.textContent = day;
+        button.appendChild(number);
+
+        // その日に登録されている課題・小テスト
+        const dayTodos = todos.filter(todo => todo.date === dateString);
+
+        const itemsArea = document.createElement("div");
+        itemsArea.className = "day-items";
+
+        const maxDisplay = 3;
+
+        dayTodos.slice(0, maxDisplay).forEach(todo => {
+          const item = document.createElement("span");
+
+          item.className = "day-task " +
+            (todo.category === "quiz" ? "quiz" : "homework");
+
+          const prefix = todo.category === "quiz"
+            ? "小テスト："
+            : "課題：";
+
+          item.textContent = prefix + todo.text;
+          item.title = prefix + todo.text;
+
+          itemsArea.appendChild(item);
+        });
+
+        if (dayTodos.length > maxDisplay) {
+          const more = document.createElement("span");
+          more.className = "day-more";
+          more.textContent = `ほか ${dayTodos.length - maxDisplay}件`;
+          itemsArea.appendChild(more);
+        }
+
+        button.appendChild(itemsArea);
+
+        button.addEventListener("click", () => {
+          selectedDate = dateString;
+          renderCalendar();
+        });
+
+        calendar.appendChild(button);
+      }
+
+      const selected = parseDate(selectedDate);
+
+      document.getElementById("selectedDateText").textContent =
+        `選択中の日付：${selected.getFullYear()}年${selected.getMonth() + 1}月${selected.getDate()}日`;
+
+      updateDateSelectors();
+    }
+
+    // -----------------------------
+    // ミッション追加
+    // -----------------------------
+
+    document.getElementById("addTask").addEventListener("click", addTask);
+
+    document.getElementById("taskName").addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        addTask();
+      }
+    });
+
+    function addTask() {
+      const nameInput = document.getElementById("taskName");
+      const descriptionInput = document.getElementById("taskDescription");
+      const dateInput = document.getElementById("taskDate");
+
+      const text = nameInput.value.trim();
+      const description = descriptionInput.value.trim();
+      const date = dateInput.value;
+
+      const category = document.querySelector(
+        'input[name="category"]:checked'
+      ).value;
+
+      const priority = document.getElementById("priority").value;
+
+      if (!text) {
+        alert("課題・小テストの名前を入力してください。");
+        nameInput.focus();
+        return;
+      }
+
+      if (!date) {
+        alert("日付を選択してください。");
+        dateInput.focus();
+        return;
+      }
+
+      const todo = {
+        id: createId(),
+        text: text,
+        description: description,
+        date: date,
+        category: category,
+        priority: priority,
+        completed: false,
+        rewarded: false
+      };
+
+      todos.push(todo);
+
+      nameInput.value = "";
+      descriptionInput.value = "";
+
+      selectedDate = date;
+
+      const addedDate = parseDate(date);
+      calendarYear = addedDate.getFullYear();
+      calendarMonth = addedDate.getMonth();
+
+      saveData();
+      renderAll();
+
+      nameInput.focus();
+    }
+
+    // -----------------------------
+    // ミッション一覧・絞り込み
+    // -----------------------------
+
+    document.querySelectorAll(".filter-button").forEach(button => {
+      button.addEventListener("click", () => {
+        currentFilter = button.dataset.filter;
+
+        document.querySelectorAll(".filter-button").forEach(item => {
+          item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        renderTaskList();
+      });
+    });
+
+    function renderTaskList() {
+      const list = document.getElementById("taskList");
+      const emptyMessage = document.getElementById("emptyMessage");
+
+      list.replaceChildren();
+
+      let filteredTodos = todos;
+
+      if (currentFilter !== "all") {
+        filteredTodos = todos.filter(todo =>
+          todo.category === currentFilter
+        );
+      }
+
+      filteredTodos = [...filteredTodos].sort((a, b) => {
+        return a.date.localeCompare(b.date);
+      });
+
+      if (filteredTodos.length === 0) {
+        emptyMessage.style.display = "block";
+      } else {
+        emptyMessage.style.display = "none";
+      }
+
+      filteredTodos.forEach(todo => {
+        const card = document.createElement("div");
+        card.className = "task-card";
+
+        if (todo.completed) {
+          card.classList.add("completed");
+        }
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.setAttribute("aria-label", todo.text + "を完了にする");
+
+        checkbox.addEventListener("change", () => {
+          toggleComplete(todo.id);
+        });
+
+        const info = document.createElement("div");
+        info.className = "task-info";
+
+        const name = document.createElement("div");
+        name.className = "task-name";
+        name.textContent = todo.text;
+
+        const description = document.createElement("div");
+        description.className = "task-description";
+        description.textContent = todo.description;
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+
+        const categoryTag = document.createElement("span");
+        categoryTag.className = "tag " +
+          (todo.category === "quiz" ? "quiz" : "homework");
+
+        categoryTag.textContent =
+          todo.category === "quiz" ? "小テスト" : "課題";
+
+        const dateTag = document.createElement("span");
+        dateTag.textContent = "📅 " + todo.date;
+
+        const priorityTag = document.createElement("span");
+        priorityTag.textContent = "優先度：" + todo.priority;
+
+        meta.appendChild(categoryTag);
+        meta.appendChild(dateTag);
+        meta.appendChild(priorityTag);
+
+        info.appendChild(name);
+
+        if (todo.description) {
+          info.appendChild(description);
+        }
+
+        info.appendChild(meta);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+        deleteButton.setAttribute("aria-label", todo.text + "を削除");
+
+        deleteButton.addEventListener("click", () => {
+          deleteTask(todo.id);
+        });
+
+        card.appendChild(checkbox);
+        card.appendChild(info);
+        card.appendChild(deleteButton);
+
+        list.appendChild(card);
+      });
+    }
+
+    // -----------------------------
+    // 完了・削除
+    // -----------------------------
+
+    function toggleComplete(id) {
+      const todo = todos.find(item => item.id === id);
+
+      if (!todo) {
+        return;
+      }
+
+      todo.completed = !todo.completed;
+
+      if (todo.completed && !todo.rewarded) {
+        xp += 10;
+        totalCompleted += 1;
+        todo.rewarded = true;
+      }
+
+      saveData();
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      const confirmed = confirm("このミッションを削除しますか？");
+
+      if (!confirmed) {
+        return;
+      }
+
+      todos = todos.filter(todo => todo.id !== id);
+
+      saveData();
+      renderAll();
+    }
+
+    // -----------------------------
+    // 全体更新
+    // -----------------------------
+
+    function renderAll() {
+      renderCalendar();
+      renderTaskList();
+      updateStatus();
+    }
+
+    // -----------------------------
+    // 起動時の処理
+    // -----------------------------
+
+    loadData();
+
+    todos = todos.map(todo => ({
+      id: todo.id || createId(),
+      text: todo.text || "名称なし",
+      description: todo.description || "",
+      date: todo.date || formatDate(new Date()),
+      category: todo.category === "quiz" ? "quiz" : "homework",
+      priority: todo.priority || "中",
+      completed: Boolean(todo.completed),
+      rewarded: Boolean(todo.rewarded)
+    }));
+
+    document.getElementById("taskDate").value = selectedDate;
+
+    renderAll();
+    saveData();
+  </script>
+</body>
+</html>
